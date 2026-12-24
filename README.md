@@ -8,6 +8,10 @@ Track your workouts and your food. No sign-up.
 
 Open the app on your phone and tap **Install app** at the bottom. Do this before you start logging.
 
+## Language
+
+Tap **Ελληνικά** or **English** at the bottom.
+
 ## Training
 
 Your program as a checklist, one block for each day.
@@ -20,11 +24,12 @@ Your program as a checklist, one block for each day.
 ## Nutrition
 
 1. Tap the calorie number to set your daily goals.
-2. Tap **+** next to a meal, then search for your food.
+2. Tap **+** next to a meal, then **Scan barcode** or search for your food.
 3. Can't find it? Tap **Manual** and type it in.
 
 ## Good to know
 
+- The app opens without internet. Food search and barcode scanning need it.
 - In Nutrition, use the arrows at the top to see other days.
 - Your entries stay on your device only. If you delete the app or clear your browser, they're gone.
 - To share it, send someone the link. Nobody else can see your entries, not even the app's owner.
