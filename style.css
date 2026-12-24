@@ -1,0 +1,70 @@
+:root {
+  --bg: #fff; --fg: #111; --muted: #767676; --line: #e6e6e6; --fill: #f5f5f5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0e0e0e; --fg: #eee; --muted: #8a8a8a; --line: #262626; --fill: #191919; }
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 16px/1.4 system-ui, -apple-system, sans-serif;
+  max-width: 480px; margin: 0 auto; padding: 0 20px 64px;
+  font-variant-numeric: tabular-nums;
+}
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+input {
+  width: 100%; min-width: 0; padding: 10px 12px;
+  background: var(--fill); border: 1px solid transparent; border-radius: 8px;
+}
+input:focus { outline: 0; border-color: var(--fg); }
+button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+header { position: sticky; top: 0; z-index: 1; background: var(--bg); padding-top: max(12px, env(safe-area-inset-top)); }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
+.tabs button { padding: 12px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button[aria-current="page"] { color: var(--fg); border-color: var(--fg); font-weight: 600; }
+.date { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
+.date button { min-width: 44px; height: 44px; }
+.date #prev, .date #next { font-size: 24px; color: var(--muted); }
+#today { font-weight: 600; }
+
+.muted { color: var(--muted); font-size: 14px; }
+.empty { color: var(--muted); text-align: center; padding: 48px 0; }
+section { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.title { font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+.icon { color: var(--muted); min-width: 36px; height: 36px; flex: none; }
+
+.set { display: grid; grid-template-columns: 24px 1fr 1fr 36px; gap: 8px; align-items: center; margin-top: 8px; }
+.set input { text-align: center; }
+.cols { color: var(--muted); font-size: 12px; text-align: center; }
+.add { color: var(--muted); padding: 10px 0 0; }
+.row { display: flex; gap: 8px; margin-top: 16px; }
+.primary { background: var(--fg); color: var(--bg); border-radius: 8px; padding: 10px 16px; font-weight: 600; flex: none; }
+.foot { display: flex; justify-content: center; margin-top: 32px; }
+
+.summary { display: block; width: 100%; text-align: left; padding: 12px 0 20px; border-bottom: 1px solid var(--line); }
+.big { font-size: 40px; font-weight: 700; letter-spacing: -.02em; }
+.macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 12px; }
+.bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin: 6px 0; }
+.bar i { display: block; height: 100%; background: var(--fg); }
+
+.item { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.item > button:first-child, .result { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; min-width: 0; }
+.item span, .result span { overflow-wrap: anywhere; min-width: 0; }
+.item > button > span:last-child, .result > span:last-child { flex: none; }
+.result { width: 100%; padding: 10px 0; border-bottom: 1px solid var(--line); }
+
+dialog {
+  width: min(480px, 100%); max-width: 100%; max-height: 90dvh; margin: auto auto 0;
+  padding: 16px 20px max(24px, env(safe-area-inset-bottom));
+  background: var(--bg); color: var(--fg);
+  border: 1px solid var(--line); border-radius: 16px 16px 0 0;
+}
+@media (min-width: 600px) { dialog { margin: auto; border-radius: 16px; } }
+dialog::backdrop { background: rgb(0 0 0 / .5); }
+dialog label { display: block; color: var(--muted); font-size: 14px; margin-top: 12px; }
+dialog label input { display: block; margin-top: 4px; font-size: 16px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+dialog .primary { width: 100%; margin-top: 16px; }

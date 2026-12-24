@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Two Pillars</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3 2h4v12H3zM9 2h4v12H9z' fill='%23888'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav class="tabs">
+      <button data-tab="train">Training</button>
+      <button data-tab="eat">Nutrition</button>
+    </nav>
+    <div class="date">
+      <button id="prev" aria-label="Previous day">‹</button>
+      <button id="today"></button>
+      <button id="next" aria-label="Next day">›</button>
+    </div>
+  </header>
+  <main id="view"></main>
+  <dialog id="sheet"></dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
