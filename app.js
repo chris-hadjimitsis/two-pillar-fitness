@@ -25,7 +25,7 @@ function h(tag, props = {}, ...children) {
     if (k.startsWith('on') || k in el && k !== 'list') el[k] = v;
     else el.setAttribute(k, v);
   }
-  el.append(...children.flat().filter(c => c !== null && c !== false));
+  el.append(...children.flat().filter(c => c !== undefined && c !== null && c !== false));
   return el;
 }
 
@@ -365,7 +365,7 @@ installButton.onclick = () => {
   }
   const apple = /iPhone|iPad|iPod/.test(navigator.userAgent);
   openSheet('Install app', h('p', {}, apple
-    ? 'Tap the Share button (the square with an arrow), then “Add to Home Screen”.'
+    ? 'Tap the Share button (the square with an arrow), then “Add to Home Screen”. Anything you already typed in the browser won\u2019t carry over.'
     : 'Open your browser’s menu, then tap “Install app” or “Add to Home screen”.'));
 };
 document.getElementById('help').onclick = showHelp;
