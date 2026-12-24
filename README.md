@@ -20,7 +20,7 @@ Your program as a checklist, one block for each day.
 ## Nutrition
 
 1. Tap the calorie number to set your daily goals.
-2. Tap **+** next to a meal, then search for your food.
+2. Tap **+** next to a meal, then **Scan barcode** or search for your food.
 3. Can't find it? Tap **Manual** and type it in.
 
 ## Good to know

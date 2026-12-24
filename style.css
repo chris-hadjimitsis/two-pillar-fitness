@@ -77,3 +77,4 @@ dialog label { display: block; color: var(--muted); font-size: 14px; margin-top:
 dialog label input { display: block; margin-top: 4px; font-size: 16px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
 dialog .primary { width: 100%; margin-top: 16px; }
+video { display: block; width: 100%; max-height: 45dvh; object-fit: cover; border-radius: 8px; background: #000; margin-top: 12px; }

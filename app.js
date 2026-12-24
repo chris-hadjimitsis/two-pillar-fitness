@@ -271,17 +271,65 @@ async function searchFoods(query, signal) {
   url.search = new URLSearchParams({ q: query, page_size: 20, fields: 'product_name,brands,nutriments,serving_quantity' });
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(res.status);
-  return (await res.json()).hits.flatMap(p => {
-    const n = p.nutriments || {};
-    const kcal = n['energy-kcal_100g'];
-    if (!p.product_name || kcal === undefined) return [];
-    const brand = [p.brands].flat()[0]?.replace(/^\w\w:/, '');
-    return [{
-      name: brand ? `${p.product_name} (${brand})` : p.product_name,
-      grams: Number(p.serving_quantity) || 100,
-      per100: { kcal, protein: n.proteins_100g || 0, carbs: n.carbohydrates_100g || 0, fat: n.fat_100g || 0 },
-    }];
-  });
+  return (await res.json()).hits.flatMap(p => toFood(p) || []);
+}
+
+// An Open Food Facts product as a food, or null if it has no macros.
+function toFood(p) {
+  const n = p?.nutriments || {};
+  const kcal = n['energy-kcal_100g'];
+  if (!p?.product_name || kcal === undefined) return null;
+  const brand = [p.brands].flat()[0]?.replace(/^\w\w:/, '');
+  return {
+    name: brand ? `${p.product_name} (${brand})` : p.product_name,
+    grams: Number(p.serving_quantity) || 100,
+    per100: { kcal, protein: n.proteins_100g || 0, carbs: n.carbohydrates_100g || 0, fat: n.fat_100g || 0 },
+  };
+}
+
+// iPhones have no built-in barcode reader, so one is downloaded when needed.
+async function barcodeReader() {
+  const formats = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
+  if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('ean_13')) {
+    return new BarcodeDetector({ formats });
+  }
+  const { BarcodeDetector: Ponyfill } = await import('https://cdn.jsdelivr.net/npm/barcode-detector@3.2.6/dist/es/ponyfill.js');
+  return new Ponyfill({ formats });
+}
+
+async function scanSheet(meal, add) {
+  const video = h('video', { muted: true, playsInline: true, ariaLabel: 'Camera' });
+  const status = h('p', { className: 'muted', role: 'status' }, 'Point the camera at the barcode.');
+  const manual = h('button', { className: 'primary', type: 'button', onclick: () => manualSheet(meal, {}, `Add to ${meal}`, add) }, 'Type it in instead');
+  openSheet('Scan barcode', video, status, manual);
+  const open = () => sheet.open && video.isConnected;
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    video.srcObject = stream;
+    await video.play();
+    const reader = await barcodeReader();
+    let code;
+    while (open() && !code) {
+      code = (await reader.detect(video))[0]?.rawValue;
+      if (!code) await new Promise(r => setTimeout(r, 200));
+    }
+    if (!open()) return;
+    status.textContent = 'Looking it up…';
+    stream.getTracks().forEach(t => t.stop());
+    const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,brands,nutriments,serving_quantity`);
+    if (!res.ok && res.status !== 404) throw new Error(res.status);
+    const food = toFood((await res.json()).product);
+    if (!open()) return;
+    if (food) amountSheet(food, `Add to ${meal}`, add);
+    else status.textContent = 'This product isn’t in the database yet.';
+  } catch {
+    status.textContent = stream
+      ? 'Couldn’t scan right now. Check your connection and try again.'
+      : 'Couldn’t open the camera. Allow camera access and try again.';
+  } finally {
+    stream?.getTracks().forEach(t => t.stop());
+  }
 }
 
 function addFood(meal) {
@@ -327,11 +375,11 @@ function addFood(meal) {
 
   const input = h('input', { type: 'search', placeholder: 'Search food', ariaLabel: 'Search food', oninput: e => search(e.target.value) });
   openSheet(meal,
+    h('button', { className: 'primary', type: 'button', onclick: () => scanSheet(meal, add) }, 'Scan barcode'),
     h('div', { className: 'row' }, input,
-      h('button', { className: 'primary', type: 'button', style: 'width:auto;margin:0', onclick: () => manualSheet(meal, { name: input.value }, `Add to ${meal}`, add) }, 'Manual')),
+      h('button', { type: 'button', onclick: () => manualSheet(meal, { name: input.value }, `Add to ${meal}`, add) }, 'Manual')),
     status, results);
   search('');
-  input.focus();
 }
 
 /* ---------- Help and install ---------- */
@@ -346,7 +394,7 @@ function showHelp() {
       'Tap Edit program to change it.'),
     part('Nutrition',
       'Tap the calorie number to set your daily goals.',
-      'Tap + next to a meal, then search for your food.',
+      'Tap + next to a meal, then scan the barcode or search.',
       'Can’t find it? Tap Manual and type it in.'),
     part('Good to know',
       'In Nutrition, use the arrows at the top to see other days.',
