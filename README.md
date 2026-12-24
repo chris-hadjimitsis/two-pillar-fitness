@@ -10,9 +10,11 @@ Open the app on your phone and tap **Install app** at the bottom. Do this before
 
 ## Training
 
-1. Type an exercise and tap **Add**.
-2. Fill in weight and reps. Tap **+ Set** for another.
-3. Tap the exercise name to see past workouts.
+Your program as a checklist, one block for each day.
+
+1. Tick each exercise as you finish it.
+2. When you start that day again, tap **Untick all**.
+3. Tap **Edit program** to change it. One exercise per line, with an empty line between days.
 
 ## Nutrition
 
@@ -22,6 +24,6 @@ Open the app on your phone and tap **Install app** at the bottom. Do this before
 
 ## Good to know
 
-- Use the arrows at the top to see other days.
+- In Nutrition, use the arrows at the top to see other days.
 - Your entries stay on your device only. If you delete the app or clear your browser, they're gone.
 - To share it, send someone the link. Nobody else can see your entries, not even the app's owner.

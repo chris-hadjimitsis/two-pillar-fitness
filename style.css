@@ -36,9 +36,11 @@ section { padding: 16px 0; border-bottom: 1px solid var(--line); }
 .title { font-weight: 600; text-align: left; overflow-wrap: anywhere; }
 .icon { color: var(--muted); min-width: 36px; height: 36px; flex: none; }
 
-.set { display: grid; grid-template-columns: 24px 1fr 1fr 36px; gap: 8px; align-items: center; margin-top: 8px; }
-.set input { text-align: center; }
-.cols { color: var(--muted); font-size: 12px; text-align: center; }
+.check { display: flex; align-items: center; gap: 14px; padding: 9px 0; cursor: pointer; }
+.check input { width: 22px; height: 22px; flex: none; accent-color: #f5b72e; }
+.check span { overflow-wrap: anywhere; min-width: 0; }
+.check input:checked + span { color: var(--muted); }
+textarea { width: 100%; padding: 10px 12px; font: inherit; font-size: 16px; color: inherit; background: var(--fill); border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
 .add { color: var(--muted); padding: 10px 0 0; }
 .row { display: flex; gap: 8px; margin-top: 16px; }
 .primary { background: var(--fg); color: var(--bg); border-radius: 8px; padding: 10px 16px; font-weight: 600; flex: none; }

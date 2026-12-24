@@ -1,12 +1,13 @@
 const KEY = 'two-pillars';
 const MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
-const EXERCISES = ['Back Squat', 'Bench Press', 'Deadlift', 'Overhead Press', 'Barbell Row', 'Pull-up', 'Chin-up', 'Dip', 'Romanian Deadlift', 'Leg Press', 'Lat Pulldown', 'Incline Dumbbell Press', 'Lateral Raise', 'Biceps Curl', 'Triceps Pushdown', 'Leg Curl', 'Leg Extension', 'Calf Raise'];
-
 const state = {
-  workouts: {}, // { 'YYYY-MM-DD': [{ name, sets: [{ weight, reps }] }] }
+  program: [
+    ['chest', 'upper chest', 'abs', 'lower back'],
+    ['lats vertical', 'lats horizontal', 'traps', 'front neck', 'back neck'],
+    ['biceps', 'triceps', 'rear delts', 'side delts', 'forearms', 'reverse forearms'],
+  ].map(day => day.map(name => ({ name: `${name} 3x12`, done: false }))),
   food: {},     // { 'YYYY-MM-DD': [{ meal, name, grams, per100, kcal, protein, carbs, fat }] }
   goals: { kcal: 2200, protein: 150, carbs: 230, fat: 70 },
-  unit: 'kg',
   tab: 'train',
   ...JSON.parse(localStorage.getItem(KEY) || '{}'),
 };
@@ -38,6 +39,7 @@ function render() {
   for (const b of document.querySelectorAll('.tabs button')) {
     b.setAttribute('aria-current', b.dataset.tab === state.tab ? 'page' : 'false');
   }
+  document.querySelector('.date').hidden = state.tab === 'train';
   view.replaceChildren(...(state.tab === 'train' ? trainView() : eatView()));
 }
 
@@ -54,97 +56,37 @@ function openSheet(title, ...body) {
 
 /* ---------- Training ---------- */
 
-const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
-const setText = s => `${s.weight || 0} ${state.unit} × ${s.reps || 0}`;
-
-// Logged sessions of an exercise, newest first.
-function history(name) {
-  return Object.keys(state.workouts).sort().reverse().flatMap(date => {
-    const sets = state.workouts[date]
-      .filter(e => sameName(e.name, name))
-      .flatMap(e => e.sets)
-      .filter(s => s.reps);
-    return sets.length ? [{ date, sets }] : [];
-  });
+// The program is written like a note: one exercise per line, a blank line between days.
+function parseProgram(text, old) {
+  return text.split(/\n\s*\n/).map((block, i) => block.split('\n').map(line => line.trim()).filter(Boolean)
+    .map(name => ({ name, done: !!old[i]?.some(x => x.done && x.name === name) })))
+    .filter(day => day.length);
 }
 
-function addExercise(raw) {
-  const typed = raw.trim();
-  if (!typed) return;
-  const known = [...Object.values(state.workouts).flat().map(e => e.name), ...EXERCISES];
-  const name = known.find(n => sameName(n, typed)) || typed;
-  const last = history(name).find(s => s.date < dateKey());
-  (state.workouts[dateKey()] ||= []).push({
-    name,
-    sets: [{ weight: last?.sets[0].weight || '', reps: '' }],
-  });
-  commit();
-}
-
-function exerciseCard(ex, index) {
-  const list = state.workouts[dateKey()];
-  const last = history(ex.name).find(s => s.date < dateKey());
-
-  const field = (set, key, label, i) => h('input', {
-    value: set[key], inputMode: key === 'reps' ? 'numeric' : 'decimal',
-    ariaLabel: `${ex.name} set ${i + 1} ${label}`,
-    placeholder: last?.sets[i]?.[key] ?? '–',
-    oninput: e => { set[key] = e.target.value === '' ? '' : num(e.target.value); save(); },
-    onfocus: e => e.target.select(),
-  });
-
-  return h('section', {},
-    h('div', { className: 'head' },
-      h('button', { className: 'title', onclick: () => showHistory(ex.name) }, ex.name),
-      h('button', {
-        className: 'icon', ariaLabel: `Remove ${ex.name}`,
-        onclick: () => {
-          if (ex.sets.some(s => s.reps) && !confirm(`Remove ${ex.name}?`)) return;
-          list.splice(index, 1);
-          if (!list.length) delete state.workouts[dateKey()];
-          commit();
-        },
-      }, '✕')),
-    last && h('div', { className: 'muted' }, `Last: ${last.sets.map(s => `${s.weight || 0}×${s.reps}`).join(', ')}`),
-    h('div', { className: 'set cols' }, h('span'), h('span', {}, state.unit), h('span', {}, 'reps'), h('span')),
-    ex.sets.map((set, i) => h('div', { className: 'set' },
-      h('span', { className: 'muted' }, String(i + 1)),
-      field(set, 'weight', 'weight', i),
-      field(set, 'reps', 'reps', i),
-      h('button', {
-        className: 'icon', ariaLabel: `Remove set ${i + 1}`,
-        onclick: () => { ex.sets.splice(i, 1); commit(); },
-      }, '−'))),
-    h('button', {
-      className: 'add',
-      onclick: () => { ex.sets.push({ ...(ex.sets.at(-1) || { weight: '', reps: '' }) }); commit(); },
-    }, '+ Set'));
-}
-
-function showHistory(name) {
-  const sessions = history(name);
-  openSheet(name,
-    sessions.length
-      ? sessions.map(s => h('section', {},
-          h('div', { className: 'muted' }, shortDate(s.date)),
-          h('div', {}, s.sets.map(setText).join(', '))))
-      : h('p', { className: 'empty' }, 'No sets logged yet.'));
+function editProgram() {
+  const box = h('textarea', { name: 'program', rows: 16, ariaLabel: 'Program', spellcheck: false });
+  box.value = state.program.map(day => day.map(x => x.name).join('\n')).join('\n\n');
+  openSheet('Edit program',
+    h('p', { className: 'muted' }, 'One exercise per line. Leave an empty line between days.'),
+    form('Save', () => {
+      state.program = parseProgram(box.value, state.program);
+      sheet.close();
+      commit();
+    }, box));
 }
 
 function trainView() {
-  const list = state.workouts[dateKey()] || [];
-  const names = [...new Set([...Object.values(state.workouts).flat().map(e => e.name), ...EXERCISES])];
-  const input = h('input', { placeholder: 'Add exercise', ariaLabel: 'Exercise name', list: 'exercises', autocomplete: 'off', enterKeyHint: 'done' });
-
   return [
-    ...(list.length ? list.map(exerciseCard) : [h('p', { className: 'empty' }, 'No exercises yet.')]),
-    h('form', { className: 'row', onsubmit: e => { e.preventDefault(); addExercise(input.value); } },
-      input, h('button', { className: 'primary' }, 'Add')),
-    h('datalist', { id: 'exercises' }, names.map(n => h('option', { value: n }))),
-    h('div', { className: 'foot' }, h('button', {
-      className: 'muted',
-      onclick: () => { state.unit = state.unit === 'kg' ? 'lb' : 'kg'; commit(); },
-    }, `Units: ${state.unit}`)),
+    ...state.program.map(day => h('section', {},
+      day.map(item => h('label', { className: 'check' },
+        h('input', { type: 'checkbox', checked: item.done, onchange: e => { item.done = e.target.checked; commit(); } }),
+        h('span', {}, item.name))),
+      day.some(x => x.done) && h('button', {
+        className: 'add',
+        onclick: () => { day.forEach(x => { x.done = false; }); commit(); },
+      }, 'Untick all'))),
+    ...(state.program.length ? [] : [h('p', { className: 'empty' }, 'No program yet.')]),
+    h('div', { className: 'foot' }, h('button', { className: 'muted', onclick: editProgram }, 'Edit program')),
   ];
 }
 
@@ -340,15 +282,15 @@ function showHelp() {
   const part = (title, ...lines) => [h('h3', {}, title), h('ul', {}, lines.map(l => h('li', {}, l)))];
   openSheet('How to use',
     part('Training',
-      'Type an exercise and tap Add.',
-      'Fill in weight and reps. Tap + Set for another.',
-      'Tap the exercise name to see past workouts.'),
+      'Tick each exercise as you finish it.',
+      'When you start that day again, tap Untick all.',
+      'Tap Edit program to change it.'),
     part('Nutrition',
       'Tap the calorie number to set your daily goals.',
       'Tap + next to a meal, then search for your food.',
       'Can’t find it? Tap Manual and type it in.'),
     part('Good to know',
-      'Use the arrows at the top to see other days.',
+      'In Nutrition, use the arrows at the top to see other days.',
       'Your entries stay on this device only. If you delete the app or clear your browser, they’re gone.'));
 }
 
