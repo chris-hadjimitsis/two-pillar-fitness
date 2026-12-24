@@ -8,6 +8,10 @@ Track your workouts and your food. No sign-up.
 
 Open the app on your phone and tap **Install app** at the bottom. Do this before you start logging.
 
+## Language
+
+Tap **Ελληνικά** or **English** at the bottom.
+
 ## Training
 
 Your program as a checklist, one block for each day.
