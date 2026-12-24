@@ -42,7 +42,11 @@ section { padding: 16px 0; border-bottom: 1px solid var(--line); }
 .add { color: var(--muted); padding: 10px 0 0; }
 .row { display: flex; gap: 8px; margin-top: 16px; }
 .primary { background: var(--fg); color: var(--bg); border-radius: 8px; padding: 10px 16px; font-weight: 600; flex: none; }
-.foot { display: flex; justify-content: center; margin-top: 32px; }
+.foot { display: flex; justify-content: center; gap: 24px; margin-top: 32px; }
+footer button { padding: 8px 0; }
+[hidden] { display: none !important; }
+dialog h3 { font-size: 16px; margin-top: 16px; }
+dialog ul { padding-left: 20px; }
 
 .summary { display: block; width: 100%; text-align: left; padding: 12px 0 20px; border-bottom: 1px solid var(--line); }
 .big { font-size: 40px; font-weight: 700; letter-spacing: -.02em; }

@@ -48,7 +48,7 @@ function openSheet(title, ...body) {
     h('div', { className: 'head' },
       h('strong', {}, title),
       h('button', { className: 'icon', ariaLabel: 'Close', onclick: () => sheet.close() }, '✕')),
-    ...body);
+    ...body.flat(Infinity));
   if (!sheet.open) sheet.showModal();
 }
 
@@ -333,6 +333,42 @@ function addFood(meal) {
   search('');
   input.focus();
 }
+
+/* ---------- Help and install ---------- */
+
+function showHelp() {
+  const part = (title, ...lines) => [h('h3', {}, title), h('ul', {}, lines.map(l => h('li', {}, l)))];
+  openSheet('How to use',
+    part('Training',
+      'Type an exercise and tap Add.',
+      'Fill in weight and reps. Tap + Set for another.',
+      'Tap the exercise name to see past workouts.'),
+    part('Nutrition',
+      'Tap the calorie number to set your daily goals.',
+      'Tap + next to a meal, then search for your food.',
+      'Can’t find it? Tap Manual and type it in.'),
+    part('Good to know',
+      'Use the arrows at the top to see other days.',
+      'Your entries stay on this device only. If you delete the app or clear your browser, they’re gone.'));
+}
+
+const installButton = document.getElementById('install');
+let installPrompt; // Android and desktop Chrome hand us a one-tap install.
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
+addEventListener('appinstalled', () => { installButton.hidden = true; });
+installButton.hidden = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+installButton.onclick = () => {
+  if (installPrompt) {
+    installPrompt.prompt();
+    installPrompt = null;
+    return;
+  }
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  openSheet('Install app', h('p', {}, apple
+    ? 'Tap the Share button (the square with an arrow), then “Add to Home Screen”.'
+    : 'Open your browser’s menu, then tap “Install app” or “Add to Home screen”.'));
+};
+document.getElementById('help').onclick = showHelp;
 
 /* ---------- Navigation ---------- */
 
