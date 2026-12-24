@@ -411,6 +411,7 @@ function showHelp() {
       'Can’t find it? Tap Manual and type it in.'),
     part('Good to know',
       'In Nutrition, use the arrows at the top to see other days.',
+      'Training works without internet. Food search and barcode scanning need it.',
       'Your entries stay on this device only. If you delete the app or clear your browser, they’re gone.'));
 }
 
@@ -432,6 +433,8 @@ installButton.onclick = () => {
 };
 document.getElementById('help').onclick = showHelp;
 document.getElementById('lang').onclick = () => { state.lang = state.lang === 'el' ? 'en' : 'el'; commit(); };
+
+navigator.serviceWorker?.register('sw.js');
 
 /* ---------- Navigation ---------- */
 

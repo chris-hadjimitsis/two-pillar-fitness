@@ -29,6 +29,7 @@ Your program as a checklist, one block for each day.
 
 ## Good to know
 
+- The app opens without internet. Food search and barcode scanning need it.
 - In Nutrition, use the arrows at the top to see other days.
 - Your entries stay on your device only. If you delete the app or clear your browser, they're gone.
 - To share it, send someone the link. Nobody else can see your entries, not even the app's owner.

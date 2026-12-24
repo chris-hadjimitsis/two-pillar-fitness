@@ -38,6 +38,7 @@ export const EL = {
   'Can’t find it? Tap Manual and type it in.': 'Δεν το βρίσκεις; Πάτα «Χειροκίνητα» και γράψ’ το.',
   'Good to know': 'Καλό να ξέρεις',
   'In Nutrition, use the arrows at the top to see other days.': 'Στη Διατροφή, τα βελάκια πάνω δείχνουν άλλες ημέρες.',
+  'Training works without internet. Food search and barcode scanning need it.': 'Η προπόνηση δουλεύει χωρίς internet. Η αναζήτηση τροφίμων και η σάρωση χρειάζονται σύνδεση.',
   'Your entries stay on this device only. If you delete the app or clear your browser, they’re gone.': 'Οι καταχωρήσεις σου μένουν μόνο σε αυτή τη συσκευή. Αν διαγράψεις την εφαρμογή ή καθαρίσεις τον browser, χάνονται.',
   'Tap the Share button (the square with an arrow), then “Add to Home Screen”. Anything you already typed in the browser won’t carry over.': 'Πάτα το κουμπί Κοινοποίηση (το τετράγωνο με το βέλος) και μετά «Προσθήκη στην οθόνη Αφετηρίας». Ό,τι έχεις ήδη γράψει στον browser δεν μεταφέρεται.',
   'Open your browser’s menu, then tap “Install app” or “Add to Home screen”.': 'Άνοιξε το μενού του browser και πάτα «Εγκατάσταση εφαρμογής» ή «Προσθήκη στην αρχική οθόνη».',
