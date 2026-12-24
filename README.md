@@ -26,6 +26,7 @@ Your program as a checklist, one block for each day.
 1. Tap the calorie number to set your daily goals.
 2. Tap **+** next to a meal, then **Scan barcode** or search for your food.
 3. Can't find it? Tap **Manual** and type it in.
+4. Tap **Weight** to type in what your scale shows and see your trend.
 
 ## Good to know
 

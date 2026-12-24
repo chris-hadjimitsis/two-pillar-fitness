@@ -36,6 +36,8 @@ export const EL = {
   'Tap the calorie number to set your daily goals.': 'Πάτα τον αριθμό θερμίδων για να ορίσεις τους ημερήσιους στόχους.',
   'Tap + next to a meal, then scan the barcode or search.': 'Πάτα + δίπλα σε ένα γεύμα και μετά σάρωσε το barcode ή κάνε αναζήτηση.',
   'Can’t find it? Tap Manual and type it in.': 'Δεν το βρίσκεις; Πάτα «Χειροκίνητα» και γράψ’ το.',
+  'Weight': 'Βάρος', 'Weight (kg)': 'Βάρος (kg)', 'Weight (lb)': 'Βάρος (lb)',
+  'Tap Weight to type in what your scale shows.': 'Πάτα «Βάρος» και γράψε ό,τι δείχνει η ζυγαριά σου.',
   'Good to know': 'Καλό να ξέρεις',
   'In Nutrition, use the arrows at the top to see other days.': 'Στη Διατροφή, τα βελάκια πάνω δείχνουν άλλες ημέρες.',
   'Training works without internet. Food search and barcode scanning need it.': 'Η προπόνηση δουλεύει χωρίς internet. Η αναζήτηση τροφίμων και η σάρωση χρειάζονται σύνδεση.',

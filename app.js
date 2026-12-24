@@ -10,6 +10,7 @@ const state = {
   ].map(day => day.map(name => ({ name: `${name} 3x12`, done: false }))),
   workouts: {}, // { 'YYYY-MM-DD': [{ name, sets: [{ weight, reps }] }] }
   unit: 'kg',
+  weights: {},  // { 'YYYY-MM-DD': number }
   food: {},     // { 'YYYY-MM-DD': [{ meal, name, grams, per100, kcal, protein, carbs, fat }] }
   goals: { kcal: 2200, protein: 150, carbs: 230, fat: 70 },
   tab: 'train',
@@ -65,7 +66,7 @@ function openSheet(title, ...body) {
     h('div', { className: 'head' },
       h('strong', {}, title),
       h('button', { className: 'icon', ariaLabel: t('Close'), onclick: () => sheet.close() }, '✕')),
-    ...body.flat(Infinity));
+    ...body.flat(Infinity).filter(Boolean));
   if (!sheet.open) sheet.showModal();
 }
 
@@ -182,6 +183,7 @@ function eatView() {
         h('div', { className: 'muted' }, t(k[0].toUpperCase() + k.slice(1))),
         bar(total(k), goals[k]),
         h('div', {}, `${round(total(k))} / ${goals[k]} g`))))),
+    weightRow(),
     ...MEALS.map(meal => {
       const items = entries.filter(e => e.meal === meal);
       return h('section', {},
@@ -200,6 +202,49 @@ function eatView() {
           }, '✕'))));
     }),
   ];
+}
+
+/* ---------- Body weight ---------- */
+
+function weightRow() {
+  const value = state.weights[dateKey()];
+  return h('section', {},
+    h('button', { className: 'weight', onclick: weightSheet },
+      h('span', { className: 'title' }, t('Weight')),
+      h('span', { className: 'muted' }, value ? `${value} ${state.unit}` : '+')));
+}
+
+// A line through every weigh-in, spaced by date.
+function weightChart(dates) {
+  const time = d => Date.parse(d);
+  const values = dates.map(d => state.weights[d]);
+  const low = Math.min(...values), range = Math.max(...values) - low || 1;
+  const points = dates.map(d => [
+    300 * (time(d) - time(dates[0])) / (time(dates.at(-1)) - time(dates[0])),
+    76 - 72 * (state.weights[d] - low) / range,
+  ].join(',')).join(' ');
+  const box = document.createElement('div');
+  box.innerHTML = `<svg class="chart" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><polyline points="${points}"/></svg>`; // numbers only
+  return box;
+}
+
+function weightSheet() {
+  const date = dateKey();
+  const dates = Object.keys(state.weights).sort();
+  const field = numberField(t(`Weight (${state.unit})`), 'weight', state.weights[date]);
+  openSheet(t('Weight'),
+    form(t('Save'), ({ weight }) => {
+      // Saving an empty box removes that day's weigh-in.
+      if (num(weight)) state.weights[date] = num(weight);
+      else delete state.weights[date];
+      sheet.close();
+      commit();
+    }, h('div', { className: 'muted' }, shortDate(date)), field),
+    dates.length > 1 ? weightChart(dates) : null,
+    [...dates].reverse().map(d => h('div', { className: 'entry' },
+      h('span', { className: 'muted' }, shortDate(d)),
+      h('span', {}, `${state.weights[d]} ${state.unit}`))));
+  field.querySelector('input').focus();
 }
 
 const numberField = (label, name, value, required = false) =>
@@ -408,7 +453,8 @@ function showHelp() {
     part('Nutrition',
       'Tap the calorie number to set your daily goals.',
       'Tap + next to a meal, then scan the barcode or search.',
-      'Can’t find it? Tap Manual and type it in.'),
+      'Can’t find it? Tap Manual and type it in.',
+      'Tap Weight to type in what your scale shows.'),
     part('Good to know',
       'In Nutrition, use the arrows at the top to see other days.',
       'Training works without internet. Food search and barcode scanning need it.',
