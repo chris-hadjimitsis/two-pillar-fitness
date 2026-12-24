@@ -6,6 +6,8 @@ const state = {
     ['lats vertical', 'lats horizontal', 'traps', 'front neck', 'back neck'],
     ['biceps', 'triceps', 'rear delts', 'side delts', 'forearms', 'reverse forearms'],
   ].map(day => day.map(name => ({ name: `${name} 3x12`, done: false }))),
+  workouts: {}, // { 'YYYY-MM-DD': [{ name, sets: [{ weight, reps }] }] }
+  unit: 'kg',
   food: {},     // { 'YYYY-MM-DD': [{ meal, name, grams, per100, kcal, protein, carbs, fat }] }
   goals: { kcal: 2200, protein: 150, carbs: 230, fat: 70 },
   tab: 'train',
@@ -75,12 +77,68 @@ function editProgram() {
     }, box));
 }
 
+// "chest 3x12" and "chest 3x10" share one history.
+const liftName = text => text.replace(/\s*\d+\s*[x×]\s*\d+\s*$/i, '').trim() || text;
+
+// Logged sessions of an exercise, newest first.
+function history(name) {
+  return Object.keys(state.workouts).sort().reverse().flatMap(date => {
+    const sets = state.workouts[date]
+      .filter(e => e.name.toLowerCase() === name.toLowerCase())
+      .flatMap(e => e.sets)
+      .filter(s => s.reps);
+    return sets.length ? [{ date, sets }] : [];
+  });
+}
+
+// Today's sets for one exercise, with every earlier session underneath.
+function logSheet(name) {
+  const today = dateKey(new Date());
+  const past = history(name).filter(s => s.date !== today);
+  const stored = state.workouts[today]?.find(e => e.name.toLowerCase() === name.toLowerCase());
+  const entry = stored || { name, sets: [{ weight: past[0]?.sets[0].weight ?? '', reps: '' }] };
+
+  const keep = () => {
+    if (!(state.workouts[today] ||= []).includes(entry)) state.workouts[today].push(entry);
+    save();
+  };
+  const field = (set, key, i) => h('input', {
+    value: set[key], inputMode: key === 'reps' ? 'numeric' : 'decimal',
+    ariaLabel: `Set ${i + 1} ${key}`,
+    oninput: e => { set[key] = e.target.value === '' ? '' : num(e.target.value); keep(); },
+    onfocus: e => e.target.select(),
+  });
+  const rows = h('div');
+  const draw = () => rows.replaceChildren(...entry.sets.map((set, i) => h('div', { className: 'set' },
+    h('span', { className: 'muted' }, String(i + 1)),
+    field(set, 'weight', i),
+    field(set, 'reps', i),
+    h('button', { className: 'icon', ariaLabel: `Remove set ${i + 1}`, onclick: () => { entry.sets.splice(i, 1); keep(); draw(); } }, '−'))));
+  draw();
+
+  openSheet(name,
+    h('div', { className: 'set cols' }, h('span'),
+      h('button', {
+        className: 'muted', ariaLabel: 'Switch between kg and lb',
+        onclick: () => { state.unit = state.unit === 'kg' ? 'lb' : 'kg'; save(); logSheet(name); },
+      }, `${state.unit} ⇄`),
+      h('span', {}, 'reps'), h('span')),
+    rows,
+    h('button', {
+      className: 'add',
+      onclick: () => { entry.sets.push({ ...(entry.sets.at(-1) || { weight: '', reps: '' }) }); keep(); draw(); },
+    }, '+ Set'),
+    past.map(p => h('section', {},
+      h('div', { className: 'muted' }, shortDate(p.date)),
+      h('div', {}, p.sets.map(x => `${x.weight || 0} ${state.unit} × ${x.reps}`).join(', ')))));
+}
+
 function trainView() {
   return [
     ...state.program.map(day => h('section', {},
-      day.map(item => h('label', { className: 'check' },
-        h('input', { type: 'checkbox', checked: item.done, onchange: e => { item.done = e.target.checked; commit(); } }),
-        h('span', {}, item.name))),
+      day.map(item => h('div', { className: 'check' },
+        h('input', { type: 'checkbox', ariaLabel: `Done: ${item.name}`, checked: item.done, onchange: e => { item.done = e.target.checked; commit(); } }),
+        h('button', { className: item.done ? 'muted' : '', onclick: () => logSheet(liftName(item.name)) }, item.name))),
       day.some(x => x.done) && h('button', {
         className: 'add',
         onclick: () => { day.forEach(x => { x.done = false; }); commit(); },
@@ -283,6 +341,7 @@ function showHelp() {
   openSheet('How to use',
     part('Training',
       'Tick each exercise as you finish it.',
+      'Tap its name to log weight and reps and see past sessions.',
       'When you start that day again, tap Untick all.',
       'Tap Edit program to change it.'),
     part('Nutrition',

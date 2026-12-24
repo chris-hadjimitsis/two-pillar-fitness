@@ -13,8 +13,9 @@ Open the app on your phone and tap **Install app** at the bottom. Do this before
 Your program as a checklist, one block for each day.
 
 1. Tick each exercise as you finish it.
-2. When you start that day again, tap **Untick all**.
-3. Tap **Edit program** to change it. One exercise per line, with an empty line between days.
+2. Tap its name to log weight and reps and see past sessions.
+3. When you start that day again, tap **Untick all**.
+4. Tap **Edit program** to change it. One exercise per line, with an empty line between days.
 
 ## Nutrition
 
